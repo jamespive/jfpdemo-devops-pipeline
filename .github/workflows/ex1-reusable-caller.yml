@@ -1,8 +1,8 @@
 name: EX1 Reusable - Caller
 
+# Example pipeline that uses the reusable action.
+# Manual trigger only, so it does not create a second change request on every push.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
