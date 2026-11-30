@@ -34,6 +34,14 @@ inputs:
     required: false
     default: ''
 
+outputs:
+  change-request-number:
+    description: Number of the change request created by the change step (empty for the other steps)
+    value: ${{ steps.change.outputs.change-request-number }}
+  change-request-sys-id:
+    description: sys_id of the change request created by the change step (empty for the other steps)
+    value: ${{ steps.change.outputs.change-request-sys-id }}
+
 runs:
   using: composite
   steps:
@@ -72,6 +80,7 @@ runs:
         sonar-project-key: ${{ inputs.sonar-project-key }}
 
     - name: Request change approval in ServiceNow
+      id: change
       if: inputs.step == 'change'
       uses: ServiceNow/servicenow-devops-change@v7.1.0
       with:
