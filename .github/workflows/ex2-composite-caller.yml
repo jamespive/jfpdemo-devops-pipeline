@@ -98,7 +98,7 @@ jobs:
           echo "start=$(date -u -d '+2 minutes' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_OUTPUT" # minute/minutes, hour/hours, day/days
           echo "end=$(date -u -d '+10 minutes' '+%Y-%m-%d %H:%M:%S')" >> "$GITHUB_OUTPUT" # minute/minutes, hour/hours, day/days
       - name: Output of Window Definition
-        run: echo "start = ${{ steps.window.outputs.start }} and end = ${{ steps.window.outputs.end }} "
+        run: echo "start = ${{ steps.window.outputs.start }} and end = ${{ steps.window.outputs.end }}"
       - name: Request change approval
         uses: ./.github/actions/ex2-composite-servicenow
         id: create
@@ -111,5 +111,5 @@ jobs:
           change-request: '{"setCloseCode":"true","attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
       - name: Output of Change Creation
         run: echo "change-request-number = ${{ steps.create.outputs.change-request-number }} and change-request-sys-id = ${{ steps.create.outputs.change-request-sys-id }} "
-      - name: Deploy
-        run: echo "Deploying jfpdemo-app build ${{ github.run_number }}"
+      - name: Deploy to production
+        run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to production"
