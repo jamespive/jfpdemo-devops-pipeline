@@ -61,7 +61,7 @@ runs:
 
     - name: Send SonarQube results to ServiceNow
       if: inputs.step == 'test-sonarqube'
-      uses: ServiceNow/servicenow-devops-sonar@v3.1.0
+      uses: ServiceNow/servicenow-devops-sonar@v7.1.0
       with:
         devops-integration-token: ${{ inputs.integration-token }}
         instance-url: ${{ inputs.instance-url }}
