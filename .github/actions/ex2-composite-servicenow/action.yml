@@ -17,7 +17,7 @@ inputs:
   integration-token:
     description: ServiceNow DevOps integration token for the tool
     required: true
-  sonar-url:
+  sonar-host-url:
     description: ServiceNow DevOps integration url for the tool
     required: true
   sonar-project-key:
@@ -68,7 +68,7 @@ runs:
         tool-id: ${{ inputs.tool-id }}
         context-github: ${{ toJSON(github) }}
         job-name: ${{ inputs.job-name }}
-        sonar-host-url: ${{ inputs.sonar-url }}
+        sonar-host-url: ${{ inputs.sonar-host-url }}
         sonar-project-key: ${{ inputs.sonar-project-key }}
 
     - name: Request change approval in ServiceNow
