@@ -85,8 +85,8 @@ jobs:
       - name: Deploy to development
         run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to development"
 
-  deploy:
-    name: Deploy
+  deploy-prd:
+    name: Deploy Prd
     needs: deploy-dev
     runs-on: ubuntu-latest
     environment: production
@@ -104,7 +104,7 @@ jobs:
         id: create
         with:
           step: change
-          job-name: Deploy
+          job-name: Deploy Prd
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
