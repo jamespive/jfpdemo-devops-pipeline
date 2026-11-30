@@ -1,7 +1,7 @@
 name: EX3 3Levels - Caller
 
 # Level 1 of 3: caller. Job names reported by GitHub (and sent to ServiceNow) look like:
-#   Pipeline / CI / Build, Pipeline / CI / Test, Pipeline / CD / Deploy Dev, Pipeline / CD / Deploy
+#   Pipeline / CI / Build, Pipeline / CI / Test, Pipeline / CI / SonarQube, Pipeline / CD / Deploy Dev, Pipeline / CD / Deploy
 # Manual trigger only, so it does not create an extra change request on every push.
 on:
   workflow_dispatch:
@@ -19,3 +19,6 @@ jobs:
       SN_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
       SN_ORCHESTRATION_TOOL_ID: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
       SN_DEVOPS_INTEGRATION_TOKEN: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_URL: ${{ secrets.SONAR_URL }}
+      SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
