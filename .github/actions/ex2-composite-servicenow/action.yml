@@ -81,5 +81,8 @@ runs:
         context-github: ${{ toJSON(github) }}
         job-name: ${{ inputs.job-name }}
         change-request: ${{ inputs.change-request }}
-        interval: '100'
-        timeout: '3600'
+        interval: '100'                     # intervalo entre consultas (segundos)
+        timeout: '3600'                     # espera máxima pela aprovação (1h)
+        changeCreationTimeOut: '3600'       # espera máxima para criar a mudança (1h)
+        abortOnChangeCreationFailure: true  # interrompe se a mudança não for criada
+        abortOnChangeStepTimeout: true      # interrompe se a aprovação demorar demais
