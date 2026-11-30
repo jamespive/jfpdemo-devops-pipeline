@@ -17,6 +17,12 @@ inputs:
   integration-token:
     description: ServiceNow DevOps integration token for the tool
     required: true
+  sonar-url:
+    description: ServiceNow DevOps integration url for the tool
+    required: true
+  sonar-project-key:
+    description: ServiceNow DevOps integration project key for the tool
+    required: true
   app-name:
     description: Application name (register-artifact and change)
     default: jfpdemo-app
@@ -52,6 +58,18 @@ runs:
         context-github: ${{ toJSON(github) }}
         job-name: ${{ inputs.job-name }}
         xml-report-filename: ${{ inputs.xml-report-filename }}
+
+    - name: Send SonarQube results to ServiceNow
+      if: inputs.step == 'test-sonarqube'
+      uses: ServiceNow/servicenow-devops-sonar@v3.1.0
+      with:
+        devops-integration-token: ${{ inputs.integration-token }}
+        instance-url: ${{ inputs.instance-url }}
+        tool-id: ${{ inputs.tool-id }}
+        context-github: ${{ toJSON(github) }}
+        job-name: ${{ inputs.job-name }}
+        sonar-host-url: ${{ inputs.sonar-url }}
+        sonar-project-key: ${{ inputs.sonar-project-key }}
 
     - name: Request change approval in ServiceNow
       if: inputs.step == 'change'
