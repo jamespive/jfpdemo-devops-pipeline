@@ -25,6 +25,24 @@ Build -> Test -> SonarQube -> Deploy Dev -> Change -> Deploy (production)
 - **Change:** creates the ServiceNow change request. This job is **not** gated.
 - **Deploy:** deploys to the `production` environment. It is held by the deployment gate until the change is approved.
 
+### EX2: environment matrix
+
+EX2 uses a matrix so environments are a list, not one job each:
+
+```
+Build -> Test -> SonarQube -> Deploy (development) -> Deploy (staging) -> Change (production) -> Deploy (production)
+```
+
+| Job | Matrix | Notes |
+|---|---|---|
+| `deploy-nonprod` | `[development, staging]` | `max-parallel: 1`, so one environment at a time in list order. A failure stops the later ones. No change request. |
+| `change` | `[production]` | Runs only after every non-production deploy succeeded, so the change is created last. Not gated. |
+| `deploy-gated` | `[production]` | Held by the production protection rule until the change is approved and in Implement. |
+
+- To add an environment without a change request, add it to `deploy-nonprod`. To add one that needs a change, add it to `change` and `deploy-gated`.
+- Job names include the environment, for example `Deploy (production)`. The `deployment-gate` `jobName` and the change step's `job-name` must use these exact names.
+- The `staging` environment is created by GitHub on first use, with no rules. Add protection rules in Settings > Environments if needed.
+
 ## Deployment gate
 
 The change is created in its own `Change` job, before `Deploy`. GitHub only asks the protection rule when the `Deploy` job starts, so the change must already exist.
@@ -34,7 +52,7 @@ The change is created in its own `Change` job, before `Deploy`. GitHub only asks
    - `jobName` is the deployment job that depends on the change. In reusable workflows it is the full prefixed name, such as `Pipeline / Deploy` (EX1) or `Pipeline / CD / Deploy` (EX3).
 2. `Deploy` has `needs: change` and `environment: production`.
 3. When `Deploy` starts, GitHub pauses it and asks the **`jfpdemo` GitHub App** (a custom deployment protection rule on `production`).
-4. ServiceNow answers for the App. The job resumes once the change is approved and reaches **Implement**.
+4. ServiceNow answers for the App. The job resumes once the change is approved and reaches **Implement**. An approver must approve the change in ServiceNow; until then `Deploy` stays in **Waiting**.
 5. If the change is rejected, or the gate is not satisfied, `Deploy` fails with "The deployment was rejected or didn't satisfy other protection rules".
 
 `job-name` on the change step must equal the `Change` job's name exactly, including any caller prefix.
@@ -54,7 +72,7 @@ The change is created in its own `Change` job, before `Deploy`. GitHub only asks
 
 ### Environments (Settings > Environments)
 
-- `development`: no protection rules.
+- `development` and `staging`: no protection rules.
 - `production`:
   - Deployment branches: `main` only.
   - Deployment protection rule: the `jfpdemo` GitHub App.
