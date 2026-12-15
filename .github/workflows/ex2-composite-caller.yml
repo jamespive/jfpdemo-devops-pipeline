@@ -83,12 +83,29 @@ jobs:
           sonar-host-url: ${{ secrets.SONAR_URL }}
           sonar-project-key: ${{ secrets.SONAR_PROJECT_KEY }}
 
-  # Change request only for environments that require one. The change is created in its own,
-  # ungated job BEFORE the gated deploy, because GitHub asks the protection rule when the
-  # deploy job starts.
+  # Stage 1: environments that do not need a change request, deployed in order.
+  # Add more by adding them to the list (they run one at a time, top to bottom).
+  deploy-nonprod:
+    name: Deploy (${{ matrix.environment }})
+    needs: sonarqube
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1          # one environment at a time, in the order listed
+      fail-fast: true          # a failure stops the later environments
+      matrix:
+        environment: [development, staging]
+    environment: ${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to ${{ matrix.environment }}
+        run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to ${{ matrix.environment }}"
+
+  # Stage 2: the change request is only created after every non-production deploy succeeded.
+  # It lives in its own ungated job: GitHub asks the protection rule when the gated deploy
+  # job starts, so the change must already exist by then.
   change:
     name: Change (${{ matrix.environment }})
-    needs: sonarqube
+    needs: deploy-nonprod
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -116,18 +133,15 @@ jobs:
       - name: Output of Change Creation
         run: echo "change-request-number = ${{ steps.create.outputs.change-request-number }} and change-request-sys-id = ${{ steps.create.outputs.change-request-sys-id }} "
 
-  # One job per environment, in list order. Add an environment by adding it to the list.
-  # development and staging have no change request; production waits behind its protection rule.
-  deploy:
+  # Stage 3: gated environment(s). Held by the environment's protection rule until the change
+  # is approved and in Implement.
+  deploy-gated:
     name: Deploy (${{ matrix.environment }})
-    needs: [sonarqube, change]
-    if: ${{ !cancelled() && needs.sonarqube.result == 'success' && needs.change.result != 'failure' }}
+    needs: [deploy-nonprod, change]
     runs-on: ubuntu-latest
     strategy:
-      max-parallel: 1          # run one environment at a time, in the order listed
-      fail-fast: true          # a failure stops the later environments
       matrix:
-        environment: [development, staging, production]
+        environment: [production]
     environment: ${{ matrix.environment }}
     steps:
       - uses: actions/checkout@v4
