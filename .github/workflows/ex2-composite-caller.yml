@@ -83,20 +83,16 @@ jobs:
           sonar-host-url: ${{ secrets.SONAR_URL }}
           sonar-project-key: ${{ secrets.SONAR_PROJECT_KEY }}
 
-  deploy-dev:
-    name: Deploy Dev
+  # Change request only for environments that require one. The change is created in its own,
+  # ungated job BEFORE the gated deploy, because GitHub asks the protection rule when the
+  # deploy job starts.
+  change:
+    name: Change (${{ matrix.environment }})
     needs: sonarqube
     runs-on: ubuntu-latest
-    environment: development
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy to development
-        run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to development"
-
-  change:
-    name: Change
-    needs: deploy-dev
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [production]
     steps:
       - uses: actions/checkout@v4
       - name: Define change window
@@ -111,21 +107,29 @@ jobs:
         id: create
         with:
           step: change
-          job-name: Change
+          job-name: Change (${{ matrix.environment }})
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
-          deployment-gate: '{"environment":"production","jobName":"Deploy"}'
-          change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
+          deployment-gate: '{"environment":"${{ matrix.environment }}","jobName":"Deploy (${{ matrix.environment }})"}'
+          change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} to ${{ matrix.environment }} (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
       - name: Output of Change Creation
         run: echo "change-request-number = ${{ steps.create.outputs.change-request-number }} and change-request-sys-id = ${{ steps.create.outputs.change-request-sys-id }} "
 
+  # One job per environment, in list order. Add an environment by adding it to the list.
+  # development and staging have no change request; production waits behind its protection rule.
   deploy:
-    name: Deploy
-    needs: change
+    name: Deploy (${{ matrix.environment }})
+    needs: [sonarqube, change]
+    if: ${{ !cancelled() && needs.sonarqube.result == 'success' && needs.change.result != 'failure' }}
     runs-on: ubuntu-latest
-    environment: production
+    strategy:
+      max-parallel: 1          # run one environment at a time, in the order listed
+      fail-fast: true          # a failure stops the later environments
+      matrix:
+        environment: [development, staging, production]
+    environment: ${{ matrix.environment }}
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy to production
-        run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to production"
+      - name: Deploy to ${{ matrix.environment }}
+        run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to ${{ matrix.environment }}"
