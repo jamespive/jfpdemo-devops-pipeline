@@ -33,6 +33,10 @@ inputs:
     description: Change request JSON (change)
     required: false
     default: ''
+  deployment-gate:
+    description: 'Deployment gate JSON (change), e.g. {"environment":"production","jobName":"Deploy"}'
+    required: false
+    default: ''
 
 outputs:
   change-request-number:
@@ -90,6 +94,7 @@ runs:
         context-github: ${{ toJSON(github) }}
         job-name: ${{ inputs.job-name }}
         change-request: ${{ inputs.change-request }}
+        deployment-gate: ${{ inputs.deployment-gate }}
         interval: '100'                     # intervalo entre consultas (segundos)
         timeout: '3600'                     # espera máxima pela aprovação (1h)
         changeCreationTimeOut: '3600'       # espera máxima para criar a mudança (1h)
