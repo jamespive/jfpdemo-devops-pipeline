@@ -81,6 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: development
     steps:
+      - uses: actions/checkout@v4
       - name: Deploy to development
         run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to development"
 
