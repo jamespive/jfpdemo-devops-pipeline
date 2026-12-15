@@ -3,7 +3,7 @@ description: Composite action that wraps the OOTB ServiceNow DevOps actions (reg
 
 inputs:
   step:
-    description: "Which ServiceNow step to run: register-artifact | test-report | change"
+    description: "Which ServiceNow step to run: register-artifact | register-package | test-report | test-sonarqube | change"
     required: true
   job-name:
     description: Name of the calling job as reported by GitHub (e.g. Build)
@@ -26,6 +26,10 @@ inputs:
   app-name:
     description: Application name (register-artifact and change)
     default: jfpdemo-app
+  package-name:
+    description: Name of the package that contains the registered artifacts (register-package)
+    required: false
+    default: ''
   xml-report-filename:
     description: JUnit XML report path (test-report)
     default: test-results.xml
@@ -59,6 +63,19 @@ runs:
         context-github: ${{ toJSON(github) }}
         job-name: ${{ inputs.job-name }}
         artifacts: '[{"name":"${{ inputs.app-name }}","version":"1.0.${{ github.run_number }}-${{ github.run_id }}","semanticVersion":"1.0.${{ github.run_number }}-${{ github.run_id }}","repositoryName":"${{ github.repository }}"}]'
+
+    - name: Register package in ServiceNow
+      if: inputs.step == 'register-package'
+      uses: ServiceNow/servicenow-devops-register-package@v7.1.0
+      with:
+        devops-integration-token: ${{ inputs.integration-token }}
+        instance-url: ${{ inputs.instance-url }}
+        tool-id: ${{ inputs.tool-id }}
+        context-github: ${{ toJSON(github) }}
+        job-name: ${{ inputs.job-name }}
+        # Same artifact name/version as the register-artifact step, so the package contains it
+        artifacts: '[{"name":"${{ inputs.app-name }}","version":"1.0.${{ github.run_number }}-${{ github.run_id }}","semanticVersion":"1.0.${{ github.run_number }}-${{ github.run_id }}","repositoryName":"${{ github.repository }}"}]'
+        package-name: ${{ inputs.package-name }}
 
     - name: Publish test results to ServiceNow
       if: inputs.step == 'test-report'
