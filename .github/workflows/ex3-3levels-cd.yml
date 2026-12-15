@@ -29,11 +29,11 @@ jobs:
       - name: Deploy to development
         run: echo "Deploying ${{ inputs.app-name }} build ${{ github.run_number }} to development"
 
-  deploy:
-    name: Deploy
+  # NEW: the change is created in its own, ungated job BEFORE the gated Deploy job.
+  change:
+    name: Change Request
     needs: deploy-dev
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - name: Request change approval in ServiceNow
         uses: ServiceNow/servicenow-devops-change@v7.1.0
@@ -42,9 +42,19 @@ jobs:
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           context-github: ${{ toJSON(github) }}
-          job-name: ${{ inputs.prefix }} / Deploy
+          job-name: ${{ inputs.prefix }} / Change Request
+          # NEW: environment = env with the GitHub App protection rule; jobName = the gated deploy job
+          deployment-gate: '{"environment":"production","jobName":"${{ inputs.prefix }} / Deploy"}'
           change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy ${{ inputs.app-name }} run ${{ github.run_number }} (3 levels)","description":"Automated deployment from GitHub Actions, three-level reusable workflow","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed"}}'
           interval: '100'
           timeout: '3600'
+
+  # CHANGED: waits behind the production protection rule (GitHub App) until the change is in Implement.
+  deploy:
+    name: Deploy
+    needs: change
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
       - name: Deploy
         run: echo "Deploying ${{ inputs.app-name }} build ${{ github.run_number }}"
