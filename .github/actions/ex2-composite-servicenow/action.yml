@@ -73,7 +73,6 @@ runs:
         tool-id: ${{ inputs.tool-id }}
         context-github: ${{ toJSON(github) }}
         job-name: ${{ inputs.job-name }}
-        # Same artifact name/version as the register-artifact step, so the package contains it
         artifacts: '[{"name":"${{ inputs.app-name }}","version":"1.0.${{ github.run_number }}-${{ github.run_id }}","semanticVersion":"1.0.${{ github.run_number }}-${{ github.run_id }}","repositoryName":"${{ github.repository }}"}]'
         package-name: ${{ inputs.package-name }}
 
