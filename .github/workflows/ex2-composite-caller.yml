@@ -23,8 +23,6 @@ jobs:
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
-          # Distinct artifact name per pipeline: versions come from github.run_number (per workflow),
-          # so sharing one name across pipelines causes duplicate-version registrations
           app-name: jfpdemo-app-composite
       - name: Register package
         uses: ./.github/actions/ex2-composite-servicenow
@@ -34,7 +32,6 @@ jobs:
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
-          # Must match the artifact registered in the previous step
           app-name: jfpdemo-app-composite
           package-name: jfpdemo-app-composite-${{ github.run_number }}.zip
 
@@ -92,20 +89,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: development
     steps:
-      # No ServiceNow change step: development deployments do not require a change request
+      - uses: actions/checkout@v4
       - name: Deploy to development
         run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to development"
 
-  # NEW: the change is now created in its own job, BEFORE the gated Deploy job.
-  # GitHub only asks the protection-rule App when Deploy starts, so the change must already exist.
   change:
-    name: Change Request
+    name: Change
     needs: deploy-dev
     runs-on: ubuntu-latest
-    # No `environment:` here: this job must not be gated itself.
-    outputs:
-      change-request-number: ${{ steps.create.outputs.change-request-number }}
-      change-request-sys-id: ${{ steps.create.outputs.change-request-sys-id }}
     steps:
       - uses: actions/checkout@v4
       - name: Define change window
@@ -120,26 +111,21 @@ jobs:
         id: create
         with:
           step: change
-          job-name: Change Request   # must equal this job's `name:` exactly
+          job-name: Change
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
-          # NEW: links the change to the gated environment and the job it unlocks.
-          # environment = the environment that has the GitHub App protection rule
-          # jobName     = the deployment job that depends on this change job
           deployment-gate: '{"environment":"production","jobName":"Deploy"}'
           change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
       - name: Output of Change Creation
         run: echo "change-request-number = ${{ steps.create.outputs.change-request-number }} and change-request-sys-id = ${{ steps.create.outputs.change-request-sys-id }} "
 
-  # CHANGED: the production deployment no longer creates the change; it waits behind the
-  # environment's protection rule (GitHub App) until ServiceNow moves the change to Implement.
   deploy:
     name: Deploy
     needs: change
     runs-on: ubuntu-latest
-    environment: production        # needs the GitHub App enabled under Deployment protection rules
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - name: Deploy to production
-        run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to production under ${{ needs.change.outputs.change-request-number }}"
+        run: echo "Deploying jfpdemo-app build ${{ github.run_number }} to production"
