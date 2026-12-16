@@ -104,12 +104,9 @@ jobs:
   # It lives in its own ungated job: GitHub asks the protection rule when the gated deploy
   # job starts, so the change must already exist by then.
   change:
-    name: Change (${{ matrix.environment }})
+    name: Change
     needs: deploy-nonprod
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        environment: [production]
     steps:
       - uses: actions/checkout@v4
       - name: Define change window
@@ -124,12 +121,12 @@ jobs:
         id: create
         with:
           step: change
-          job-name: Change (${{ matrix.environment }})
+          job-name: Change
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
-          deployment-gate: '{"environment":"${{ matrix.environment }}","jobName":"Deploy (${{ matrix.environment }})"}'
-          change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} to ${{ matrix.environment }} (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
+          deployment-gate: '{"environment":"production","jobName":"Deploy (production)"}'
+          change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} to production (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
       - name: Output of Change Creation
         run: echo "change-request-number = ${{ steps.create.outputs.change-request-number }} and change-request-sys-id = ${{ steps.create.outputs.change-request-sys-id }} "
 
