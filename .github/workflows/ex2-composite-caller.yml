@@ -104,7 +104,8 @@ jobs:
   # It lives in its own ungated job: GitHub asks the protection rule when the gated deploy
   # job starts, so the change must already exist by then.
   change:
-    name: Change (${{ matrix.environment }})
+    # name: Change (${{ matrix.environment }})
+    name: Change
     needs: deploy-nonprod
     runs-on: ubuntu-latest
     environment: production
@@ -125,7 +126,8 @@ jobs:
         id: create
         with:
           step: change
-          job-name: Change (${{ matrix.environment }})
+          # job-name: Change (${{ matrix.environment }})
+          job-name: Change
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
