@@ -137,7 +137,7 @@ jobs:
   # is approved and in Implement.
   deploy-gated:
     name: Deploy (${{ matrix.environment }})
-    needs: [deploy-nonprod, change]
+    needs: change
     runs-on: ubuntu-latest
     strategy:
       matrix:
