@@ -30,17 +30,17 @@ Build -> Test -> SonarQube -> Deploy Dev -> Change -> Deploy (production)
 EX2 uses a matrix so environments are a list, not one job each:
 
 ```
-Build -> Test -> SonarQube -> Deploy (development) -> Deploy (staging) -> Change (production) -> Deploy (production)
+Build -> Test -> SonarQube -> Deploy (development) -> Deploy (staging) -> Change -> Deploy (production)
 ```
 
 | Job | Matrix | Notes |
 |---|---|---|
 | `deploy-nonprod` | `[development, staging]` | `max-parallel: 1`, so one environment at a time in list order. A failure stops the later ones. No change request. |
-| `change` | `[production]` | Runs only after every non-production deploy succeeded, so the change is created last. Not gated. |
+| `change` | none (plain job) | Runs only after every non-production deploy succeeded, so the change is created last. Not gated. |
 | `deploy-gated` | `[production]` | Held by the production protection rule until the change is approved and in Implement. |
 
-- To add an environment without a change request, add it to `deploy-nonprod`. To add one that needs a change, add it to `change` and `deploy-gated`.
-- Job names include the environment, for example `Deploy (production)`. The `deployment-gate` `jobName` and the change step's `job-name` must use these exact names.
+- To add an environment without a change request, add it to `deploy-nonprod`. To add another gated environment, add it to the `deploy-gated` list and update the `deployment-gate` in `change`; with more than one gated environment, `change` needs its own matrix and ordering.
+- Matrix job names include the environment, for example `Deploy (production)`. The `deployment-gate` `jobName` must use that exact name, and the change step's `job-name` must be `Change`.
 - The `staging` environment is created by GitHub on first use, with no rules. Add protection rules in Settings > Environments if needed.
 
 ## Deployment gate
