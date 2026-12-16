@@ -123,7 +123,7 @@ jobs:
         uses: ./.github/actions/ex2-composite-servicenow
         id: create
         with:
-          step: change-request
+          step: change
           job-name: Change (${{ matrix.environment }})
           instance-url: ${{ secrets.SN_INSTANCE_URL }}
           tool-id: ${{ secrets.SN_ORCHESTRATION_TOOL_ID }}
