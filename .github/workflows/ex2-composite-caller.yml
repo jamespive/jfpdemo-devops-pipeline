@@ -1,5 +1,5 @@
 name: EX2 Composite - Caller
-run-name: EX2 Composite - Caller ${{ github.run_id }}
+run-name: EX2 Composite - Caller - ${{ github.run_id }}
 
 # Example pipeline that uses the local composite action in .github/actions/ex2-composite-servicenow.
 # Manual trigger only, so it does not create a second change request on every push.
@@ -133,7 +133,7 @@ jobs:
           integration-token: ${{ secrets.SN_DEVOPS_INTEGRATION_TOKEN }}
           deployment-gate: '{"environment":"production","jobName":"Deploy (production)"}'
           # deployment-gate: '{"environment":"${{ matrix.environment }}","jobName":"Deploy (${{ matrix.environment }})"}'
-          change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} to production (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
+          change-request: '{"setCloseCode":true,"autoCloseChange":false,"attributes":{"assignment_group":"a715cd759f2002002920bde8132e7018","cmdb_ci":{"name": "claude-opus-4-8"},"short_description":"Deploy jfpdemo-app run ${{ github.run_number }} - ${{ github.run_id }} to production (composite)","description":"Automated deployment from GitHub Actions using a composite action","implementation_plan":"Deploy build","backout_plan":"Redeploy previous build","test_plan":"Smoke tests passed","start_date": "${{ steps.window.outputs.start }}","end_date": "${{ steps.window.outputs.end }}"}}'
       - name: Output of Change Creation
         run: echo "change-request-number = ${{ steps.create.outputs.change-request-number }} and change-request-sys-id = ${{ steps.create.outputs.change-request-sys-id }} "
 
