@@ -1,4 +1,5 @@
 name: EX2 Composite - Caller
+run-name: EX2 Composite - Caller ${{ github.run_id }}
 
 # Example pipeline that uses the local composite action in .github/actions/ex2-composite-servicenow.
 # Manual trigger only, so it does not create a second change request on every push.
