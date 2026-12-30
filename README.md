@@ -81,6 +81,18 @@ A business rule on the instance fills it in:
 - It lives in ServiceNow, not in this repository. Recreate it on any other instance that runs these pipelines.
 - The other risk conditions (lead time, critical service) are not part of this calculation.
 
+### Test results
+
+The rule was tested on all three pipelines. In each run the change was created with the values below a few seconds after creation, and `Deploy` ran after the change was approved.
+
+| Pipeline | Run | Change | Risk | Impact | Result |
+|---|---|---|---|---|---|
+| EX2 Composite | 52452885532 | CHG0030228 | 3 (Moderate) | 2 (Medium) | Success |
+| EX1 Reusable | 52775865065 | CHG0030229 | 3 (Moderate) | 2 (Medium) | Success |
+| EX3 3Levels | 52776491874 | CHG0030230 | 3 (Moderate) | 2 (Medium) | Success |
+
+Risk 3 and impact 2 match the 33 to 66 score band. The score of each run was not recorded here, and the other score bands were not exercised.
+
 ## Setup
 
 ### Repository secrets
