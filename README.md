@@ -98,7 +98,7 @@ A business rule on the instance fills it in:
 
 - `development` and `staging`: no protection rules.
 - `production`:
-  - Deployment branches: `main` only.
+  - Deployment branches: all branches (no branch policy).
   - Deployment protection rule: the `jfpdemo` GitHub App.
 
 ### ServiceNow and GitHub App
@@ -112,4 +112,4 @@ Reference: [GitHub deployment gate for ServiceNow DevOps Change](https://www.ser
 
 ## Running
 
-Actions > pick a workflow > Run workflow on `main`. Production deployments only run from `main`.
+Actions > pick a workflow > Run workflow. Any branch can reach the production deployment; it is still held by the ServiceNow gate until the change is approved.
