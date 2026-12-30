@@ -90,6 +90,7 @@ The rule was tested on all three pipelines. In each run the change was created w
 | EX2 Composite | 52452885532 | CHG0030228 | 3 (Moderate) | 2 (Medium) | Success |
 | EX1 Reusable | 52775865065 | CHG0030229 | 3 (Moderate) | 2 (Medium) | Success |
 | EX3 3Levels | 52776491874 | CHG0030230 | 3 (Moderate) | 2 (Medium) | Success |
+| EX2 Composite | 52778609873 | CHG0030231 | 3 (Moderate) | 2 (Medium) | Success |
 
 Risk 3 and impact 2 match the 33 to 66 score band. The score of each run was not recorded here, and the other score bands were not exercised.
 
