@@ -57,6 +57,30 @@ The change is created in its own `Change` job, before `Deploy`. GitHub only asks
 
 `job-name` on the change step must equal the `Change` job's name exactly, including any caller prefix.
 
+## Change risk
+
+Changes created by the pipeline use the `DevOps Simplified` change model and arrive with **risk empty**. The OOTB Calculate Risk rule does not run for them (`glide.ui.risk_calculate_rule` is `ui_action`, so risk is only calculated by the form button), and the DevOps Risk Condition most likely does not match at insert time, because the step execution is linked to the change only after the insert. The `servicenow-devops-change` action has no `risk` or `impact` input, so the value is set on the ServiceNow side.
+
+A business rule on the instance fills it in:
+
+| Item | Value |
+|---|---|
+| Name | `DevOps: set change risk from committer s` (the name field is limited to 40 characters) |
+| Table / when | `sn_devops_step_execution`, after insert and update |
+| Filter | `change_request` and `committer_risk_score` not empty, and the change's `risk` or `impact` is empty |
+| Logic | If `new sn_devops.DevOpsDM(change).isMatch()`, set `risk` and `impact` with `DevOpsChangeManager.getCommitterRisk` and `getCommitterImpact` (the same calls as the DevOps Risk Condition) |
+
+| Committer risk score | Risk | Impact |
+|---|---|---|
+| above 66 | 2 (High) | 1 (High) |
+| above 33, up to 66 | 3 (Moderate) | 2 (Medium) |
+| 33 or below | 4 (Low) | 3 (Low) |
+
+- The rule fires a few seconds after the change is created, when the step execution is linked to it.
+- It only fills empty values, so risk or impact set by hand are not overwritten.
+- It lives in ServiceNow, not in this repository. Recreate it on any other instance that runs these pipelines.
+- The other risk conditions (lead time, critical service) are not part of this calculation.
+
 ## Setup
 
 ### Repository secrets
@@ -82,6 +106,7 @@ The change is created in its own `Change` job, before `Deploy`. GitHub only asks
 - GitHub must be connected to ServiceNow with OAuth 2.0 credentials for GitHub Apps using a JWT bearer token.
 - The `jfpdemo` App must be installed on this repository and enabled under `production` > Deployment protection rules.
 - If the App cannot answer, `Deploy` stays in **Waiting** instead of failing.
+- The business rule that sets change risk must be active (see [Change risk](#change-risk)).
 
 Reference: [GitHub deployment gate for ServiceNow DevOps Change](https://www.servicenow.com/docs/r/zurich/it-service-management/devops-change-velocity/github-deployment-gate-for-servicenow-devops-change.html)
 
